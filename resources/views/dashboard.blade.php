@@ -23,12 +23,12 @@
                 </div>
             </div>
 
-            <nav class="py-3 space-y-1">
-                <a href="{{ route('dashboard') }}" class="block px-5 py-2.5 text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Dashboard</a>
-                <a href="{{ route('users.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Manajemen Pengguna</a>
-                <a href="{{ route('items.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Data Barang</a>
-                <a href="{{ route('categories.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Kategori Barang</a>
-                <a href="{{ route('borrowings.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Peminjaman Barang</a>
+            <nav class="px-3 py-3 space-y-1">
+                <a href="{{ route('dashboard') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Dashboard</a>
+                <a href="{{ route('users.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Manajemen Pengguna</a>
+                <a href="{{ route('items.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Data Barang</a>
+                <a href="{{ route('categories.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Kategori Barang</a>
+                <a href="{{ route('borrowings.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Peminjaman Barang</a>
             </nav>
         </aside>
 

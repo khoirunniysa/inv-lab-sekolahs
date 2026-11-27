@@ -6,10 +6,8 @@ use App\Models\Borrowing;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class RoleAccessTest extends TestCase
@@ -96,12 +94,67 @@ class RoleAccessTest extends TestCase
 
     public function test_login_shows_individual_required_messages_for_empty_credentials(): void
     {
-        $this->followingRedirects()
+        $this->from(route('login'))
+            ->followingRedirects()
             ->post(route('login'), [])
             ->assertOk()
             ->assertSee('Email wajib diisi.')
             ->assertSee('Password wajib diisi.')
             ->assertSee('text-red-600', false);
+    }
+
+    public function test_successful_login_displays_success_toast(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'toast-login@example.com',
+            'password' => Hash::make('valid-password'),
+        ]);
+
+        $response = $this->post(route('login'), [
+            'email' => $user->email,
+            'password' => 'valid-password',
+        ]);
+
+        $response->assertRedirect(route('dashboard'))
+            ->assertSessionHas('success', 'Berhasil login.');
+
+        $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('data-flash-toast', false)
+            ->assertSee('Success')
+            ->assertSee('Berhasil login.');
+    }
+
+    public function test_login_ignores_remember_me_parameter(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'no-remember@example.com',
+            'password' => Hash::make('valid-password'),
+        ]);
+
+        $this->post(route('login'), [
+            'email' => $user->email,
+            'password' => 'valid-password',
+            'remember' => true,
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertNull($user->fresh()->remember_token);
+    }
+
+    public function test_logout_displays_success_toast_on_login_page(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->post(route('logout'));
+
+        $response->assertRedirect(route('login'))
+            ->assertSessionHas('success', 'Berhasil logout.');
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('data-flash-toast', false)
+            ->assertSee('Success')
+            ->assertSee('Berhasil logout.');
     }
 
     public function test_admin_dashboard_shows_inventory_summary_and_recent_borrowings(): void
@@ -147,34 +200,24 @@ class RoleAccessTest extends TestCase
             'password_confirmation' => 'strong-password',
         ]);
 
-        $response->assertRedirect(route('users.index'));
+        $response->assertRedirect(route('users.index'))
+            ->assertSessionHas('success', 'Pengguna berhasil ditambahkan.');
         $user = User::where('email', 'siswa.baru@example.com')->firstOrFail();
         $this->assertTrue(Hash::check('strong-password', $user->password));
     }
 
-    public function test_forgot_password_sends_reset_notification_and_reset_page_loads(): void
+    public function test_login_page_only_shows_login_and_password_reset_routes_are_unavailable(): void
     {
-        Notification::fake();
-        $user = User::factory()->create(['role' => 'siswa']);
-
-        $this->post(route('password.email'), ['email' => $user->email])
-            ->assertSessionHas('status');
-
-        Notification::assertSentTo($user, ResetPassword::class);
-        $notification = Notification::sent($user, ResetPassword::class)->first();
-
-        $this->get(route('password.reset', ['token' => $notification->token, 'email' => $user->email]))
+        $this->get(route('login'))
             ->assertOk()
-            ->assertSee('Atur Ulang Kata Sandi');
+            ->assertDontSee('name="remember"', false)
+            ->assertDontSee('Ingat saya')
+            ->assertDontSee('Lupa kata sandi?');
 
-        $this->post(route('password.update'), [
-            'token' => $notification->token,
-            'email' => $user->email,
-            'password' => 'reset-password',
-            'password_confirmation' => 'reset-password',
-        ])->assertRedirect(route('login'));
-
-        $this->assertTrue(Hash::check('reset-password', $user->fresh()->password));
+        $this->get('/forgot-password')->assertNotFound();
+        $this->post('/forgot-password')->assertNotFound();
+        $this->get('/reset-password/token')->assertNotFound();
+        $this->post('/reset-password')->assertNotFound();
     }
 
     private function createItem(string $name): Item

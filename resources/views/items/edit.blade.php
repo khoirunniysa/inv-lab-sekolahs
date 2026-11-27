@@ -23,12 +23,12 @@
                 </div>
             </div>
 
-            <nav class="py-3 space-y-1">
-                <a href="{{ route('dashboard') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Dashboard</a>
-                <a href="{{ route('users.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Manajemen Pengguna</a>
-                <a href="{{ route('items.index') }}" class="block px-5 py-2.5 text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Data Barang</a>
-                <a href="{{ route('categories.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Kategori Barang</a>
-                <a href="{{ route('borrowings.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Peminjaman Barang</a>
+            <nav class="px-3 py-3 space-y-1">
+                <a href="{{ route('dashboard') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Dashboard</a>
+                <a href="{{ route('users.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Manajemen Pengguna</a>
+                <a href="{{ route('items.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Data Barang</a>
+                <a href="{{ route('categories.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Kategori Barang</a>
+                <a href="{{ route('borrowings.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Peminjaman Barang</a>
             </nav>
         </aside>
 
@@ -54,7 +54,7 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('items.update', $item->id) }}" method="POST">
+                    <form action="{{ route('items.update', $item->id) }}" method="POST" novalidate data-validate-form>
                         @csrf
                         @method('PUT')
 
@@ -63,7 +63,9 @@
                                 <label for="category_id" class="block text-xs font-semibold text-slate-700 mb-1.5">
                                     Kategori (category_id) <span class="text-red-500">*</span>
                                 </label>
-                                <select name="category_id" id="category_id" required class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                <select name="category_id" id="category_id" required aria-describedby="category_id-error"
+                                    data-validation-input data-validation-label="Kategori"
+                                    class="w-full px-3.5 py-2 text-sm bg-white border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 {{ $errors->has('category_id') ? 'border-red-500' : 'border-slate-300' }}">
                                     <option value="">Pilih kategori perangkat...</option>
                                     @foreach($categories as $category)
                                         <option value="{{ $category->id }}" {{ old('category_id', $item->category_id) == $category->id ? 'selected' : '' }}>
@@ -71,13 +73,28 @@
                                         </option>
                                     @endforeach
                                 </select>
+                                <p id="category_id-error" data-validation-error="category_id" role="alert"
+                                    class="mt-1 text-xs text-red-600 {{ $errors->has('category_id') ? '' : 'hidden' }}">
+                                    @error('category_id')
+                                        {{ $message }}
+                                    @enderror
+                                </p>
                             </div>
 
                             <div>
                                 <label for="kode_barang" class="block text-xs font-semibold text-slate-700 mb-1.5">
                                     Kode Barang (kode_barang) <span class="text-red-500">*</span>
                                 </label>
-                                <input type="text" name="kode_barang" id="kode_barang" value="{{ old('kode_barang', $item->kode_barang) }}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                <input type="text" name="kode_barang" id="kode_barang" value="{{ old('kode_barang', $item->kode_barang) }}" maxlength="20" required
+                                    aria-describedby="kode_barang-error" data-validation-input
+                                    data-validation-label="Kode barang"
+                                    class="w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 {{ $errors->has('kode_barang') ? 'border-red-500' : 'border-slate-300' }}">
+                                <p id="kode_barang-error" data-validation-error="kode_barang" role="alert"
+                                    class="mt-1 text-xs text-red-600 {{ $errors->has('kode_barang') ? '' : 'hidden' }}">
+                                    @error('kode_barang')
+                                        {{ $message }}
+                                    @enderror
+                                </p>
                             </div>
                         </div>
 
@@ -86,18 +103,36 @@
                                 <label for="nama_barang" class="block text-xs font-semibold text-slate-700 mb-1.5">
                                     Nama Barang (nama_barang) <span class="text-red-500">*</span>
                                 </label>
-                                <input type="text" name="nama_barang" id="nama_barang" value="{{ old('nama_barang', $item->nama_barang) }}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                <input type="text" name="nama_barang" id="nama_barang" value="{{ old('nama_barang', $item->nama_barang) }}" maxlength="100" required
+                                    aria-describedby="nama_barang-error" data-validation-input
+                                    data-validation-label="Nama barang"
+                                    class="w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 {{ $errors->has('nama_barang') ? 'border-red-500' : 'border-slate-300' }}">
+                                <p id="nama_barang-error" data-validation-error="nama_barang" role="alert"
+                                    class="mt-1 text-xs text-red-600 {{ $errors->has('nama_barang') ? '' : 'hidden' }}">
+                                    @error('nama_barang')
+                                        {{ $message }}
+                                    @enderror
+                                </p>
                             </div>
 
                             <div>
                                 <label for="stok" class="block text-xs font-semibold text-slate-700 mb-1.5">
                                     Stok (stok) <span class="text-red-500">*</span>
                                 </label>
-                                <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden">
+                                <div data-validation-border class="flex items-center border rounded-lg overflow-hidden {{ $errors->has('stok') ? 'border-red-500' : 'border-slate-300' }}">
                                     <button type="button" id="btnMinus" class="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold border-r border-slate-300">-</button>
-                                    <input type="number" name="stok" id="stok" value="{{ old('stok', $item->stok) }}" min="0" required class="w-full py-2 text-center text-sm font-semibold focus:outline-none">
+                                    <input type="number" name="stok" id="stok" value="{{ old('stok', $item->stok) }}" min="0" required
+                                        aria-describedby="stok-error" data-validation-input
+                                        data-validation-label="Stok"
+                                        class="w-full py-2 text-center text-sm font-semibold focus:outline-none">
                                     <button type="button" id="btnPlus" class="px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold border-l border-slate-300">+</button>
                                 </div>
+                                <p id="stok-error" data-validation-error="stok" role="alert"
+                                    class="mt-1 text-xs text-red-600 {{ $errors->has('stok') ? '' : 'hidden' }}">
+                                    @error('stok')
+                                        {{ $message }}
+                                    @enderror
+                                </p>
                             </div>
                         </div>
 
@@ -108,7 +143,10 @@
                             @php $selectedKondisi = old('kondisi', strtolower($item->kondisi)); @endphp
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <label class="condition-option cursor-pointer rounded-xl border p-4 transition {{ $selectedKondisi === 'baik' ? 'border-blue-600 bg-blue-50/60' : 'border-slate-200 bg-white' }}">
-                                    <input type="radio" name="kondisi" value="baik" class="sr-only" {{ $selectedKondisi === 'baik' ? 'checked' : '' }}>
+                                    <input type="radio" name="kondisi" value="baik" class="sr-only" required
+                                        data-validation-input data-validation-label="Kondisi"
+                                        aria-describedby="kondisi-error"
+                                        {{ $selectedKondisi === 'baik' ? 'checked' : '' }}>
                                     <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 mb-2">Baik / Normal</span>
                                     <p class="text-xs text-slate-600">Perangkat berfungsi 100% prima dan siap dialokasikan ke meja siswa.</p>
                                 </label>
@@ -125,6 +163,12 @@
                                     <p class="text-xs text-slate-600">Mati total atau komponen vital cacat, menunggu pengafiran/lelang.</p>
                                 </label>
                             </div>
+                            <p id="kondisi-error" data-validation-error="kondisi" role="alert"
+                                class="mt-1 text-xs text-red-600 {{ $errors->has('kondisi') ? '' : 'hidden' }}">
+                                @error('kondisi')
+                                    {{ $message }}
+                                @enderror
+                            </p>
                         </div>
 
                         <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-100">

@@ -20,11 +20,16 @@ class UserManagementTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Password')
-            ->assertSee('Password Baru (opsional)')
+            ->assertSee('data-search-table="usersTable"', false)
+            ->assertSee('id="usersTable"', false)
+            ->assertSee('data-search-no-results', false)
+            ->assertSee('data-open-modal="createUserModal"', false)
+            ->assertSee('Password Baru')
+            ->assertSee('(opsional)')
             ->assertSee('&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;', false)
-            ->assertSee('data-toggle-password="password' . $user->id . '"', false)
-            ->assertSee('data-toggle-password="passwordConfirmation' . $user->id . '"', false)
-            ->assertSee('data-open-modal="editUser' . $user->id . '"', false)
+            ->assertSee('data-toggle-password="password'.$user->id.'"', false)
+            ->assertSee('data-toggle-password="passwordConfirmation'.$user->id.'"', false)
+            ->assertSee('data-open-modal="editUser'.$user->id.'"', false)
             ->assertSee(route('users.update', $user), false)
             ->assertSee(route('users.destroy', $user), false);
     }
@@ -41,7 +46,8 @@ class UserManagementTest extends TestCase
             'role' => 'admin',
         ]);
 
-        $response->assertRedirect(route('users.index'));
+        $response->assertRedirect(route('users.index'))
+            ->assertSessionHas('success', 'Data pengguna berhasil diperbarui.');
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
             'name' => 'Nama Baru',
@@ -108,7 +114,9 @@ class UserManagementTest extends TestCase
 
         $response = $this->actingAs($admin)->delete(route('users.destroy', $user));
 
-        $response->assertRedirect(route('users.index'));
+        $response->assertRedirect(route('users.index'))
+            ->assertSessionHas('success', 'Data pengguna berhasil dihapus.')
+            ->assertSessionHas('toast_type', 'danger');
         $this->assertDatabaseMissing('users', ['id' => $user->id]);
     }
 }

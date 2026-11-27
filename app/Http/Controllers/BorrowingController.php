@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Borrowing;
 use App\Models\Item;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -12,10 +13,10 @@ class BorrowingController extends Controller
 {
     public function index()
     {
-        $isAdmin = auth()->user()->role === 'admin';
+        $isAdmin = Auth::user()->role === 'admin';
         $borrowingQuery = Borrowing::with(['user', 'item'])->latest();
-        if (!$isAdmin) {
-            $borrowingQuery->where('user_id', auth()->id());
+        if (! $isAdmin) {
+            $borrowingQuery->where('user_id', Auth::id());
         }
 
         $borrowings = $borrowingQuery->get();
@@ -84,6 +85,8 @@ class BorrowingController extends Controller
             $borrowing->delete();
         });
 
-        return redirect()->route('borrowings.index')->with('success', 'Data peminjaman berhasil dihapus.');
+        return redirect()->route('borrowings.index')
+            ->with('success', 'Data peminjaman berhasil dihapus.')
+            ->with('toast_type', 'danger');
     }
 }

@@ -10,6 +10,7 @@ class CategoryController extends Controller
     public function index()
     {
         $categories = Category::withCount('items')->latest()->get();
+
         return view('categories.index', compact('categories'));
     }
 
@@ -23,22 +24,27 @@ class CategoryController extends Controller
         ]);
 
         Category::create($validated);
+
         return redirect()->route('categories.index')->with('success', 'Kategori berhasil ditambahkan.');
     }
 
     public function update(Request $request, Category $category)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100', 'unique:categories,name,' . $category->id],
+            'name' => ['required', 'string', 'max:100', 'unique:categories,name,'.$category->id],
         ]);
 
         $category->update($validated);
+
         return redirect()->route('categories.index')->with('success', 'Kategori berhasil diperbarui.');
     }
 
     public function destroy(Category $category)
     {
         $category->delete();
-        return redirect()->route('categories.index')->with('success', 'Kategori berhasil dihapus.');
+
+        return redirect()->route('categories.index')
+            ->with('success', 'Kategori berhasil dihapus.')
+            ->with('toast_type', 'danger');
     }
 }

@@ -23,12 +23,12 @@
                 </div>
             </div>
 
-            <nav class="py-3 space-y-1">
-                <a href="{{ route('dashboard') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Dashboard</a>
-                <a href="{{ route('users.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Manajemen Pengguna</a>
-                <a href="{{ route('items.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Data Barang</a>
-                <a href="{{ route('categories.index') }}" class="block px-5 py-2.5 text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Kategori Barang</a>
-                <a href="{{ route('borrowings.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Peminjaman Barang</a>
+            <nav class="px-3 py-3 space-y-1">
+                <a href="{{ route('dashboard') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Dashboard</a>
+                <a href="{{ route('users.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Manajemen Pengguna</a>
+                <a href="{{ route('items.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Data Barang</a>
+                <a href="{{ route('categories.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Kategori Barang</a>
+                <a href="{{ route('borrowings.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Peminjaman Barang</a>
             </nav>
         </aside>
 
@@ -36,12 +36,6 @@
             @include('partials.authenticated-header')
 
             <main class="p-4 sm:p-6 flex-1">
-                @if(session('success'))
-                    <div class="mb-4 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
-                        {{ session('success') }}
-                    </div>
-                @endif
-
                 <h1 class="text-2xl font-bold text-slate-900">Kategori Barang</h1>
                 <p class="text-sm text-slate-500 mt-0.5 mb-5">Klasifikasi dan pengelompokan barang laboratorium komputer.</p>
 
@@ -95,17 +89,33 @@
                             </div>
                         </div>
 
-                        <div id="editCategory{{ $category->id }}" class="ip-modal hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-                            <form action="{{ route('categories.update', $category) }}" method="POST" class="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden">
+                        @php
+                            $isEditingCategory = (string) old('_edit_category_id') === (string) $category->id;
+                        @endphp
+                        <div id="editCategory{{ $category->id }}" class="ip-modal {{ $isEditingCategory && $errors->has('name') ? '' : 'hidden' }} fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+                            <form action="{{ route('categories.update', $category) }}" method="POST" novalidate data-validate-form class="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden">
                                 @csrf
                                 @method('PUT')
+                                <input type="hidden" name="_edit_category_id" value="{{ $category->id }}">
                                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
                                     <h5 class="font-bold text-slate-900 text-sm">Edit Kategori</h5>
                                     <button type="button" data-close-modal class="text-slate-400 hover:text-slate-600"><i class="bi bi-x-lg"></i></button>
                                 </div>
                                 <div class="p-5">
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama kategori</label>
-                                    <input type="text" name="name" value="{{ $category->name }}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                    <label for="editCategoryName{{ $category->id }}" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama kategori</label>
+                                    <input type="text" name="name" id="editCategoryName{{ $category->id }}"
+                                        value="{{ $isEditingCategory ? old('name', $category->name) : $category->name }}"
+                                        maxlength="100" required aria-describedby="editCategoryNameError{{ $category->id }}"
+                                        data-validation-input
+                                        class="w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 {{ $isEditingCategory && $errors->has('name') ? 'border-red-500' : 'border-slate-300' }}">
+                                    <p id="editCategoryNameError{{ $category->id }}" data-validation-error="name" role="alert"
+                                        class="mt-1 text-xs text-red-600 {{ $isEditingCategory && $errors->has('name') ? '' : 'hidden' }}">
+                                        @if ($isEditingCategory)
+                                            @error('name')
+                                                {{ $message }}
+                                            @enderror
+                                        @endif
+                                    </p>
                                 </div>
                                 <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
                                     <button type="button" data-close-modal class="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg">Batal</button>
@@ -123,16 +133,31 @@
         </div>
     </div>
 
-    <div id="categoryModal" class="ip-modal hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-        <form action="{{ route('categories.store') }}" method="POST" class="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden">
+    @php
+        $isCreatingCategory = old('_form_action') === 'create-category';
+    @endphp
+    <div id="categoryModal" class="ip-modal {{ $isCreatingCategory && $errors->has('name') ? '' : 'hidden' }} fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+        <form action="{{ route('categories.store') }}" method="POST" novalidate data-validate-form class="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden">
             @csrf
+            <input type="hidden" name="_form_action" value="create-category">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
                 <h5 class="font-bold text-slate-900 text-sm">Tambah Kategori</h5>
                 <button type="button" data-close-modal class="text-slate-400 hover:text-slate-600"><i class="bi bi-x-lg"></i></button>
             </div>
             <div class="p-5">
                 <label for="categoryName" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama kategori</label>
-                <input type="text" name="name" id="categoryName" placeholder="Contoh: Hardware" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+                <input type="text" name="name" id="categoryName"
+                    value="{{ $isCreatingCategory ? old('name') : '' }}" placeholder="Contoh: Hardware"
+                    maxlength="100" required aria-describedby="categoryNameError" data-validation-input
+                    class="w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 {{ $isCreatingCategory && $errors->has('name') ? 'border-red-500' : 'border-slate-300' }}">
+                <p id="categoryNameError" data-validation-error="name" role="alert"
+                    class="mt-1 text-xs text-red-600 {{ $isCreatingCategory && $errors->has('name') ? '' : 'hidden' }}">
+                    @if ($isCreatingCategory)
+                        @error('name')
+                            {{ $message }}
+                        @enderror
+                    @endif
+                </p>
             </div>
             <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
                 <button type="button" data-close-modal class="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg">Batal</button>

@@ -12,6 +12,8 @@
     class="min-h-screen flex items-center justify-center p-4 text-slate-800 antialiased bg-cover bg-center bg-no-repeat"
     style="background-image: url('{{ asset('images/auth-page-bg.jpeg') }}');"
 >
+    @include('partials.flash-toast')
+
     <div class="w-full max-w-5xl bg-white rounded-2xl shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between">
             <div>
@@ -27,11 +29,6 @@
                 <h1 class="text-2xl font-bold text-slate-900">Masuk ke Akun Anda</h1>
                 <p class="hidden lg:block text-sm text-slate-500 mt-1 mb-6">Masukkan email dan kata sandi untuk mengakses.</p>
 
-                @if(session('status'))
-                    <div class="mb-4 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-sm text-emerald-700">
-                        {{ session('status') }}
-                    </div>
-                @endif
                 <form action="{{ route('login') }}" method="POST" autocomplete="off" novalidate class="space-y-4">
                     @csrf
 
@@ -83,14 +80,6 @@
                         @error('password')
                             <p id="password-error" class="mt-1 text-xs text-red-600">{{ $message }}</p>
                         @enderror
-                    </div>
-
-                    <div class="flex items-center justify-between text-xs pt-1">
-                        <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer">
-                            <input type="checkbox" name="remember" class="rounded border-slate-300 text-blue-600 focus:ring-blue-600">
-                            <span>Ingat saya</span>
-                        </label>
-                        <a href="{{ route('password.request') }}" class="text-blue-600 hover:underline font-medium">Lupa kata sandi?</a>
                     </div>
 
                     <button

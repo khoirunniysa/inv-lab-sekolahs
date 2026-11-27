@@ -25,11 +25,25 @@ document.addEventListener('DOMContentLoaded', function () {
     const searchInput = document.getElementById('searchInput');
     if (searchInput) {
         searchInput.addEventListener('input', function () {
-            const q = this.value.toLowerCase().trim();
-            document.querySelectorAll('#itemsTable tbody tr').forEach((row) => {
-                if (!row.querySelector('td')) return;
-                row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+            const tableId = this.dataset.searchTable || 'itemsTable';
+            const table = document.getElementById(tableId);
+            if (!table) return;
+
+            const rows = table.querySelectorAll('tbody tr:not([data-search-empty]):not([data-search-no-results])');
+            const query = this.value.toLowerCase().trim();
+            let visibleRows = 0;
+
+            rows.forEach((row) => {
+                const isVisible = row.textContent.toLowerCase().includes(query);
+                row.style.display = isVisible ? '' : 'none';
+                if (isVisible) visibleRows++;
             });
+
+            const emptyState = table.querySelector('[data-search-empty]');
+            emptyState?.classList.toggle('hidden', rows.length > 0);
+
+            const noResults = table.querySelector('[data-search-no-results]');
+            noResults?.classList.toggle('hidden', rows.length === 0 || visibleRows > 0);
         });
     }
 

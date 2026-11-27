@@ -10,18 +10,21 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!stokInput) return;
         const val = parseInt(stokInput.value, 10) || 0;
         stokInput.value = Math.max(0, val - 1);
+        stokInput.dispatchEvent(new Event('input', { bubbles: true }));
     });
 
     btnPlus?.addEventListener('click', function () {
         if (!stokInput) return;
         const val = parseInt(stokInput.value, 10) || 0;
         stokInput.value = val + 1;
+        stokInput.dispatchEvent(new Event('input', { bubbles: true }));
     });
 
     btnAutoCode?.addEventListener('click', function () {
         if (!kodeInput) return;
         const randomNum = Math.floor(10 + Math.random() * 89);
         kodeInput.value = `BRG-${randomNum}`;
+        kodeInput.dispatchEvent(new Event('input', { bubbles: true }));
     });
 
     conditionCards.forEach((card) => {

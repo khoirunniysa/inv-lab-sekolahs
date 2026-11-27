@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Item;
 use App\Models\Category;
+use App\Models\Item;
 use Illuminate\Http\Request;
 
 class ItemController extends Controller
@@ -24,6 +24,7 @@ class ItemController extends Controller
     public function create()
     {
         $categories = Category::all();
+
         return view('items.create', compact('categories'));
     }
 
@@ -71,6 +72,7 @@ class ItemController extends Controller
     public function edit(Item $item)
     {
         $categories = Category::all();
+
         return view('items.edit', compact('item', 'categories'));
     }
 
@@ -81,7 +83,7 @@ class ItemController extends Controller
     {
         $validatedData = $request->validate([
             'category_id' => 'required|exists:categories,id',
-            'kode_barang' => 'required|max:20|unique:items,kode_barang,' . $item->id,
+            'kode_barang' => 'required|max:20|unique:items,kode_barang,'.$item->id,
             'nama_barang' => 'required|string|max:100',
             'stok' => 'required|integer|min:0',
             'kondisi' => 'required|in:baik,rusak ringan,rusak berat',
@@ -99,6 +101,9 @@ class ItemController extends Controller
     public function destroy(Item $item)
     {
         $item->delete();
-        return redirect()->route('items.index')->with('success', 'Data barang berhasil dihapus.');
+
+        return redirect()->route('items.index')
+            ->with('success', 'Data barang berhasil dihapus.')
+            ->with('toast_type', 'danger');
     }
 }

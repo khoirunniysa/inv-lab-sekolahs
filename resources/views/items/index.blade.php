@@ -23,16 +23,16 @@
                 </div>
             </div>
 
-            <nav class="py-3 space-y-1">
+            <nav class="px-3 py-3 space-y-1">
                 @if(auth()->user()->role === 'admin')
-                    <a href="{{ route('dashboard') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Dashboard</a>
-                    <a href="{{ route('users.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Manajemen Pengguna</a>
-                    <a href="{{ route('items.index') }}" class="block px-5 py-2.5 text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Data Barang</a>
-                    <a href="{{ route('categories.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Kategori Barang</a>
-                    <a href="{{ route('borrowings.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Peminjaman Barang</a>
+                    <a href="{{ route('dashboard') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Dashboard</a>
+                    <a href="{{ route('users.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Manajemen Pengguna</a>
+                    <a href="{{ route('items.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Data Barang</a>
+                    <a href="{{ route('categories.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Kategori Barang</a>
+                    <a href="{{ route('borrowings.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Peminjaman Barang</a>
                 @else
-                    <a href="{{ route('dashboard') }}" class="block px-5 py-2.5 text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Dashboard</a>
-                    <a href="{{ route('borrowings.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Peminjaman Barang</a>
+                    <a href="{{ route('dashboard') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Dashboard</a>
+                    <a href="{{ route('borrowings.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Peminjaman Barang</a>
                 @endif
             </nav>
         </aside>
@@ -41,12 +41,6 @@
             @include('partials.authenticated-header')
 
             <main class="p-4 sm:p-6 flex-1">
-                @if(session('success'))
-                    <div class="mb-4 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
-                        {{ session('success') }}
-                    </div>
-                @endif
-
                 <h1 class="text-2xl font-bold text-slate-900">{{ auth()->user()->role === 'admin' ? 'Data Barang' : 'Dashboard' }}</h1>
                 <p class="text-sm text-slate-500 mt-0.5 mb-5">
                     {{ auth()->user()->role === 'admin' ? 'Pengelompokan dan pengelolaan data barang laboratorium komputer.' : 'Lihat ketersediaan barang laboratorium komputer.' }}

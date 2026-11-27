@@ -23,16 +23,16 @@
                 </div>
             </div>
 
-            <nav class="py-3 space-y-1">
+            <nav class="px-3 py-3 space-y-1">
                 @if($isAdmin)
-                    <a href="{{ route('dashboard') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Dashboard</a>
-                    <a href="{{ route('users.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Manajemen Pengguna</a>
-                    <a href="{{ route('items.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Data Barang</a>
-                    <a href="{{ route('categories.index') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Kategori Barang</a>
-                    <a href="{{ route('borrowings.index') }}" class="block px-5 py-2.5 text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Peminjaman Barang</a>
+                    <a href="{{ route('dashboard') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Dashboard</a>
+                    <a href="{{ route('users.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Manajemen Pengguna</a>
+                    <a href="{{ route('items.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Data Barang</a>
+                    <a href="{{ route('categories.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Kategori Barang</a>
+                    <a href="{{ route('borrowings.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Peminjaman Barang</a>
                 @else
-                    <a href="{{ route('dashboard') }}" class="block px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Dashboard</a>
-                    <a href="{{ route('borrowings.index') }}" class="block px-5 py-2.5 text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Peminjaman Barang</a>
+                    <a href="{{ route('dashboard') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Dashboard</a>
+                    <a href="{{ route('borrowings.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Peminjaman Barang</a>
                 @endif
             </nav>
         </aside>
@@ -41,11 +41,6 @@
             @include('partials.authenticated-header')
 
             <main class="p-4 sm:p-6 flex-1">
-                @if(session('success'))
-                    <div class="mb-4 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
-                        {{ session('success') }}
-                    </div>
-                @endif
                 @if($errors->any())
                     <div class="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
                         {{ $errors->first() }}
