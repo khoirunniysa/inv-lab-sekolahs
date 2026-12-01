@@ -45,9 +45,12 @@
                         Barang</a>
                 @else
                     <a href="{{ route('dashboard') }}"
-                        class="block px-3.5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Dashboard</a>
+                        class="block px-3.5 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('dashboard') ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-600' }} whitespace-nowrap">Dashboard</a>
                     <a href="{{ route('borrowings.index') }}"
                         class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Peminjaman
+                        Barang</a>
+                    <a href="{{ route('items.index') }}"
+                        class="block px-3.5 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('items.index') ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-600' }} whitespace-nowrap">Data
                         Barang</a>
                 @endif
             </nav>
@@ -58,13 +61,13 @@
 
             <main class="p-4 sm:p-6 flex-1">
                 <h1 class="text-2xl font-bold text-slate-900">
-                    {{ auth()->user()->role === 'admin' ? 'Data Barang' : 'Dashboard' }}</h1>
+                    Data Barang</h1>
                 <p class="text-sm text-slate-500 mt-0.5 mb-5">
                     {{ auth()->user()->role === 'admin' ? 'Pengelompokan dan pengelolaan data barang laboratorium komputer.' : 'Lihat ketersediaan barang laboratorium komputer.' }}
                 </p>
 
                 <div class="flex flex-wrap items-center gap-3 mb-4">
-                    <div class="relative w-full sm:w-64">
+                    <div class="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
                         <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                         <input type="text" id="searchInput" placeholder="Search"
                             class="w-full pl-8 pr-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
@@ -76,12 +79,13 @@
                             <i class="bi bi-plus-circle"></i>
                             <span>Tambah Data</span>
                         </a>
-                        <a href="{{ route('dashboard') }}" aria-label="Kembali"
-                            class="ml-auto inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 sm:px-3.5 py-1.5 rounded-lg transition shrink-0">
-                            <i class="bi bi-arrow-left"></i>
-                            <span class="hidden sm:inline">Kembali</span>
-                        </a>
                     @endif
+
+                    <a href="{{ route('dashboard') }}" aria-label="Kembali"
+                        class="ml-auto inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 sm:px-3.5 py-1.5 rounded-lg transition shrink-0">
+                        <i class="bi bi-arrow-left"></i>
+                        <span class="hidden sm:inline">Kembali</span>
+                    </a>
                 </div>
 
                 <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">

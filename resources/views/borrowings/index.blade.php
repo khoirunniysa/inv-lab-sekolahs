@@ -33,6 +33,7 @@
                 @else
                     <a href="{{ route('dashboard') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Dashboard</a>
                     <a href="{{ route('borrowings.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white whitespace-nowrap">Peminjaman Barang</a>
+                    <a href="{{ route('items.index') }}" class="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 whitespace-nowrap">Data Barang</a>
                 @endif
             </nav>
         </aside>
@@ -47,22 +48,29 @@
                     </div>
                 @endif
 
-                <div class="flex items-start justify-between gap-3 mb-5">
+                <div class="mb-5">
                     <div>
                         <h1 class="text-2xl font-bold text-slate-900">Peminjaman Barang</h1>
                         <p class="text-sm text-slate-500 mt-0.5">
                             {{ $isAdmin ? 'Pengelolaan data peminjaman barang laboratorium komputer.' : 'Daftar peminjaman barang Anda.' }}
                         </p>
                     </div>
+                </div>
 
-                    @if($isAdmin)
+                @if($isAdmin)
+                    <div class="mb-4 flex items-center gap-3">
+                        <div class="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
+                            <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="searchInput" data-search-table="borrowingsTable" placeholder="Cari peminjaman"
+                                class="w-full pl-8 pr-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
+                        </div>
                         <a href="{{ route('dashboard') }}" aria-label="Kembali"
                             class="ml-auto inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 sm:px-3.5 py-1.5 rounded-lg transition shrink-0">
                             <i class="bi bi-arrow-left"></i>
                             <span class="hidden sm:inline">Kembali</span>
                         </a>
-                    @endif
-                </div>
+                    </div>
+                @endif
 
                 @unless($isAdmin)
                     <div class="mb-4 flex items-center gap-3 w-full">
@@ -80,7 +88,7 @@
 
                 <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
+                        <table id="{{ $isAdmin ? 'borrowingsTable' : 'studentBorrowingsTable' }}" class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-blue-600 text-white text-xs font-semibold">
                                     <th class="py-3 px-4 whitespace-nowrap">Id</th>
@@ -141,10 +149,15 @@
                                         @endif
                                     </tr>
                                 @empty
-                                    <tr>
+                                    <tr data-search-empty>
                                         <td colspan="{{ $isAdmin ? 8 : 6 }}" class="py-8 px-4 text-center text-sm text-slate-400">Belum ada data peminjaman.</td>
                                     </tr>
                                 @endforelse
+                                @if($isAdmin && $borrowings->isNotEmpty())
+                                    <tr data-search-no-results class="hidden">
+                                        <td colspan="8" class="py-8 px-4 text-center text-sm text-slate-400">Peminjaman tidak ditemukan.</td>
+                                    </tr>
+                                @endif
                             </tbody>
                         </table>
                     </div>

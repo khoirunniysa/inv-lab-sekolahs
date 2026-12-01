@@ -29,6 +29,15 @@ class RoleAccessTest extends TestCase
             'tanggal_pinjam' => now()->toDateString(),
             'status' => 'Belum Dikembalikan',
         ]);
+        $returnedItem = $this->createItem('Mouse Siswa');
+        Borrowing::create([
+            'user_id' => $student->id,
+            'item_id' => $returnedItem->id,
+            'jumlah_pinjam' => 1,
+            'tanggal_pinjam' => now()->subDays(2)->toDateString(),
+            'tanggal_kembali' => now()->toDateString(),
+            'status' => 'Sudah Dikembalikan',
+        ]);
         Borrowing::create([
             'user_id' => $otherStudent->id,
             'item_id' => $otherItem->id,
@@ -39,17 +48,28 @@ class RoleAccessTest extends TestCase
 
         $this->actingAs($student)->get(route('dashboard'))->assertOk()
             ->assertSee('Dashboard')
+            ->assertSee('Dashboard Statistik Peminjaman')
+            ->assertSee('Total Peminjaman')
             ->assertSee('Peminjaman Barang')
+            ->assertDontSee('Komputer Siswa')
             ->assertDontSee('Manajemen Pengguna')
-            ->assertDontSee('Tambah Data');
+            ->assertDontSee('Tambah Data')
+            ->assertViewHas('totalBorrowings', 2)
+            ->assertViewHas('activeBorrowings', 1)
+            ->assertViewHas('returnedBorrowings', 1);
 
         $this->get(route('borrowings.index'))->assertOk()
             ->assertSee('Laptop Siswa')
+            ->assertSee('Mouse Siswa')
             ->assertDontSee('Komputer Siswa')
             ->assertDontSee('Kembalikan')
             ->assertDontSee('Hapus');
 
-        $this->get(route('items.index'))->assertForbidden();
+        $this->get(route('items.index'))->assertOk()
+            ->assertSee('Data Barang')
+            ->assertSee('Laptop Siswa')
+            ->assertDontSee('Tambah Data');
+        $this->get(route('items.create'))->assertForbidden();
         $this->get(route('users.index'))->assertForbidden();
         $this->get(route('categories.index'))->assertForbidden();
     }

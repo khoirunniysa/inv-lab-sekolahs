@@ -6,15 +6,31 @@ use App\Models\Borrowing;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        if (auth()->user()->role !== 'admin') {
-            $items = Item::with('category')->latest()->get();
+        $user = Auth::user();
 
-            return view('items.index', compact('items'));
+        if ($user->role !== 'admin') {
+            $studentBorrowings = Borrowing::where('user_id', $user->id);
+
+            return view('student-dashboard', [
+                'totalBorrowings' => (clone $studentBorrowings)->count(),
+                'activeBorrowings' => (clone $studentBorrowings)
+                    ->where('status', 'Belum Dikembalikan')
+                    ->count(),
+                'returnedBorrowings' => (clone $studentBorrowings)
+                    ->where('status', 'Sudah Dikembalikan')
+                    ->count(),
+                'recentBorrowings' => (clone $studentBorrowings)
+                    ->with('item')
+                    ->latest()
+                    ->take(5)
+                    ->get(),
+            ]);
         }
 
         return view('dashboard', [

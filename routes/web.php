@@ -58,12 +58,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/photo', [UserController::class, 'updateProfilePhoto'])->name('profile.photo.update');
 
     Route::get('/borrowings', [BorrowingController::class, 'index'])->name('borrowings.index');
+    Route::get('/items', [ItemController::class, 'index'])
+        ->middleware('role:admin,siswa')
+        ->name('items.index');
     Route::post('/borrowings', [BorrowingController::class, 'store'])
         ->middleware('role:siswa')
         ->name('borrowings.store');
 
     Route::middleware('role:admin')->group(function () {
-        Route::resource('items', ItemController::class);
+        Route::resource('items', ItemController::class)->except(['index']);
         Route::get('/users', fn () => view('users.index', ['users' => User::latest()->get()]))->name('users.index');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
         Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
