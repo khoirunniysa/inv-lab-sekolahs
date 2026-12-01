@@ -13,7 +13,7 @@
 
     <div class="min-h-screen flex">
         <aside id="ipSidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-60 lg:w-60 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 transition-all duration-200 shrink-0">
-            <div class="h-16 px-5 border-b border-slate-200 flex items-center gap-3">
+            <div class="h-16 px-5 flex items-center gap-3">
                 <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
                     <i class="bi bi-archive"></i>
                 </div>
@@ -40,35 +40,35 @@
                 <p class="text-sm text-slate-500 mt-0.5 mb-5">Ringkasan pengelolaan inventaris laboratorium komputer.</p>
 
                 <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
-                    <article class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+                    <article class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition">
                         <div class="flex items-center justify-between">
                             <span class="text-sm text-slate-500">Total Barang</span>
                             <i class="bi bi-pc-display text-xl text-blue-600"></i>
                         </div>
                         <div class="mt-3 text-2xl font-bold text-slate-900">{{ $totalItems }}</div>
                     </article>
-                    <article class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+                    <article class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition">
                         <div class="flex items-center justify-between">
                             <span class="text-sm text-slate-500">Total Stok</span>
                             <i class="bi bi-box-seam text-xl text-indigo-600"></i>
                         </div>
                         <div class="mt-3 text-2xl font-bold text-slate-900">{{ $totalStock }}</div>
                     </article>
-                    <article class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+                    <article class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition">
                         <div class="flex items-center justify-between">
                             <span class="text-sm text-slate-500">Kategori Barang</span>
                             <i class="bi bi-tags text-xl text-violet-600"></i>
                         </div>
                         <div class="mt-3 text-2xl font-bold text-slate-900">{{ $totalCategories }}</div>
                     </article>
-                    <article class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+                    <article class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition">
                         <div class="flex items-center justify-between">
                             <span class="text-sm text-slate-500">Pengguna Siswa</span>
                             <i class="bi bi-people text-xl text-emerald-600"></i>
                         </div>
                         <div class="mt-3 text-2xl font-bold text-slate-900">{{ $totalStudents }}</div>
                     </article>
-                    <article class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+                    <article class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition">
                         <div class="flex items-center justify-between">
                             <span class="text-sm text-slate-500">Peminjaman Aktif</span>
                             <i class="bi bi-arrow-left-right text-xl text-amber-600"></i>
