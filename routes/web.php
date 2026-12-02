@@ -64,6 +64,17 @@ Route::middleware('auth')->group(function () {
     Route::post('/borrowings', [BorrowingController::class, 'store'])
         ->middleware('role:siswa')
         ->name('borrowings.store');
+    Route::post('/borrowings/cart', [BorrowingController::class, 'addToCart'])
+        ->middleware('role:siswa')
+        ->name('borrowings.cart.store');
+    Route::patch('/borrowings/cart/{itemId}', [BorrowingController::class, 'updateCart'])
+        ->middleware('role:siswa')
+        ->name('borrowings.cart.update')
+        ->whereNumber('itemId');
+    Route::delete('/borrowings/cart/{itemId}', [BorrowingController::class, 'removeFromCart'])
+        ->middleware('role:siswa')
+        ->name('borrowings.cart.destroy')
+        ->whereNumber('itemId');
 
     Route::middleware('role:admin')->group(function () {
         Route::resource('items', ItemController::class)->except(['index']);

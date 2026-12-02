@@ -75,15 +75,116 @@
                 @unless($isAdmin)
                     <div class="mb-4 flex items-center gap-3 w-full">
                         <button type="button" data-open-modal="borrowingModal" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3.5 py-1.5 rounded-lg transition">
-                            <i class="bi bi-plus-circle"></i>
-                            <span>Pinjam Barang</span>
+                            <i class="bi bi-cart-plus"></i>
+                            <span>Tambah Barang</span>
                         </button>
+                        <span class="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700">
+                            <i class="bi bi-cart3"></i>
+                            Keranjang ({{ $cartCount }})
+                        </span>
                         <a href="{{ route('dashboard') }}" aria-label="Kembali"
                             class="ml-auto inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 sm:px-3.5 py-1.5 rounded-lg transition shrink-0">
                             <i class="bi bi-arrow-left"></i>
                             <span class="hidden sm:inline">Kembali</span>
                         </a>
                     </div>
+                @endunless
+
+                @unless($isAdmin)
+                    <section class="mb-5 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                        <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5">
+                            <div>
+                                <h2 class="font-semibold text-slate-900">Keranjang Peminjaman</h2>
+                                <p class="mt-0.5 text-xs text-slate-500">Pilih beberapa jenis barang sebelum mengajukan peminjaman.</p>
+                            </div>
+                        </div>
+
+                        @if($cart !== [])
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-xs font-semibold text-slate-500">
+                                            <th class="px-4 py-2.5">Barang</th>
+                                            <th class="px-4 py-2.5">Jumlah</th>
+                                            <th class="px-4 py-2.5 text-right">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+                                        @foreach($cart as $itemId => $quantity)
+                                            @php($cartItem = $cartItems->get($itemId))
+                                            <tr>
+                                                <td class="px-4 py-3">{{ $cartItem?->nama_barang ?? 'Barang sudah tidak tersedia' }}</td>
+                                                <td class="px-4 py-3">{{ $quantity }}</td>
+                                                <td class="px-4 py-3 text-right">
+                                                    <div class="inline-flex items-center gap-3">
+                                                        @if($cartItem)
+                                                            <button type="button"
+                                                                data-open-modal="editCartItemModal-{{ $itemId }}"
+                                                                title="Edit jumlah"
+                                                                aria-label="Edit jumlah {{ $cartItem->nama_barang }}"
+                                                                class="text-emerald-600 hover:text-emerald-700">
+                                                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                                            </button>
+                                                        @endif
+                                                        <form action="{{ route('borrowings.cart.destroy', $itemId) }}" method="POST">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" title="Hapus dari keranjang"
+                                                                aria-label="Hapus {{ $cartItem?->nama_barang ?? 'barang dari keranjang' }}"
+                                                                class="text-red-600 hover:text-red-700">
+                                                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                            @foreach($cart as $itemId => $quantity)
+                                @php($cartItem = $cartItems->get($itemId))
+                                @if($cartItem)
+                                    <div id="editCartItemModal-{{ $itemId }}" class="ip-modal hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="editCartItemTitle-{{ $itemId }}">
+                                        <form action="{{ route('borrowings.cart.update', $itemId) }}" method="POST" class="w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-xl">
+                                            @csrf
+                                            @method('PATCH')
+                                            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                                                <h2 id="editCartItemTitle-{{ $itemId }}" class="text-sm font-bold text-slate-900">Ubah Jumlah Barang</h2>
+                                                <button type="button" data-close-modal aria-label="Tutup" class="text-slate-400 hover:text-slate-600">
+                                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                                </button>
+                                            </div>
+                                            <div class="space-y-3 p-5">
+                                                <p class="text-sm text-slate-600">{{ $cartItem->nama_barang }} <span class="text-slate-400">· stok {{ $cartItem->stok }}</span></p>
+                                                <div>
+                                                    <label for="cartQuantity-{{ $itemId }}" class="mb-1 block text-xs font-semibold text-slate-700">Jumlah</label>
+                                                    <input type="number" name="jumlah_pinjam" id="cartQuantity-{{ $itemId }}" value="{{ $quantity }}" min="1" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                                </div>
+                                            </div>
+                                            <div class="flex justify-end gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3.5">
+                                                <button type="button" data-close-modal class="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700">Batal</button>
+                                                <button type="submit" class="rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700">Simpan</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                @endif
+                            @endforeach
+                            <form action="{{ route('borrowings.store') }}" method="POST" class="flex flex-col gap-3 border-t border-slate-100 bg-slate-50 px-4 py-3 sm:flex-row sm:items-end sm:justify-between">
+                                @csrf
+                                <div>
+                                    <label for="tanggal_pinjam" class="mb-1 block text-xs font-semibold text-slate-700">Tanggal Pinjam</label>
+                                    <input type="date" name="tanggal_pinjam" id="tanggal_pinjam" value="{{ old('tanggal_pinjam', now()->toDateString()) }}" required class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                                </div>
+                                <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700">
+                                    <i class="bi bi-send"></i>
+                                    Ajukan Peminjaman
+                                </button>
+                            </form>
+                        @else
+                            <p class="px-4 py-6 text-center text-sm text-slate-400">Keranjang masih kosong. Tambahkan barang yang ingin dipinjam.</p>
+                        @endif
+                    </section>
                 @endunless
 
                 <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
@@ -174,10 +275,10 @@
 
     @unless($isAdmin)
         <div id="borrowingModal" class="ip-modal hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-            <form action="{{ route('borrowings.store') }}" method="POST" class="w-full max-w-lg bg-white rounded-2xl shadow-xl overflow-hidden">
+            <form action="{{ route('borrowings.cart.store') }}" method="POST" class="w-full max-w-lg bg-white rounded-2xl shadow-xl overflow-hidden">
                 @csrf
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                    <h5 class="font-bold text-slate-900 text-sm">Pinjam Barang</h5>
+                    <h5 class="font-bold text-slate-900 text-sm">Tambah Barang ke Keranjang</h5>
                     <button type="button" data-close-modal class="text-slate-400 hover:text-slate-600"><i class="bi bi-x-lg"></i></button>
                 </div>
                 <div class="p-5 space-y-4">
@@ -187,8 +288,8 @@
                     </div>
 
                     <div>
-                        <label for="item_id" class="block text-xs font-semibold text-slate-700 mb-1">Barang</label>
-                        <select name="item_id" id="item_id" required class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        <label for="cart_item_id" class="block text-xs font-semibold text-slate-700 mb-1">Barang</label>
+                        <select name="item_id" id="cart_item_id" required class="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
                             <option value="">Pilih barang</option>
                             @foreach($items as $item)
                                 <option value="{{ $item->id }}" {{ old('item_id') == $item->id ? 'selected' : '' }}>
@@ -198,20 +299,14 @@
                         </select>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="jumlah_pinjam" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah</label>
-                            <input type="number" name="jumlah_pinjam" id="jumlah_pinjam" value="{{ old('jumlah_pinjam', 1) }}" min="1" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
-                        </div>
-                        <div>
-                            <label for="tanggal_pinjam" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pinjam</label>
-                            <input type="date" name="tanggal_pinjam" id="tanggal_pinjam" value="{{ old('tanggal_pinjam', now()->toDateString()) }}" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
-                        </div>
+                    <div>
+                        <label for="cart_jumlah_pinjam" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah</label>
+                        <input type="number" name="jumlah_pinjam" id="cart_jumlah_pinjam" value="{{ old('jumlah_pinjam', 1) }}" min="1" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
                     </div>
                 </div>
                 <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
                     <button type="button" data-close-modal class="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg">Batal</button>
-                    <button type="submit" class="px-4 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">Ajukan Peminjaman</button>
+                    <button type="submit" class="px-4 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">Tambah ke Keranjang</button>
                 </div>
             </form>
         </div>

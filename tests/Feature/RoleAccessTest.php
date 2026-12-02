@@ -80,14 +80,16 @@ class RoleAccessTest extends TestCase
         $otherStudent = User::factory()->create(['role' => 'siswa']);
         $item = $this->createItem('Barang untuk dipinjam');
 
-        $response = $this->actingAs($student)->post(route('borrowings.store'), [
-            'user_id' => $otherStudent->id,
+        $response = $this->actingAs($student)->post(route('borrowings.cart.store'), [
             'item_id' => $item->id,
             'jumlah_pinjam' => 1,
-            'tanggal_pinjam' => now()->toDateString(),
         ]);
 
         $response->assertRedirect(route('borrowings.index'));
+        $this->post(route('borrowings.store'), [
+            'user_id' => $otherStudent->id,
+            'tanggal_pinjam' => now()->toDateString(),
+        ])->assertRedirect(route('borrowings.index'));
         $this->assertDatabaseHas('borrowings', [
             'user_id' => $student->id,
             'item_id' => $item->id,
@@ -103,9 +105,12 @@ class RoleAccessTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $item = $this->createItem('Barang admin');
 
-        $this->actingAs($admin)->post(route('borrowings.store'), [
-            'item_id' => $item->id,
-            'jumlah_pinjam' => 1,
+        $this->actingAs($admin)
+            ->post(route('borrowings.cart.store'), [
+                'item_id' => $item->id,
+                'jumlah_pinjam' => 1,
+            ])->assertForbidden();
+        $this->post(route('borrowings.store'), [
             'tanggal_pinjam' => now()->toDateString(),
         ])->assertForbidden();
 
