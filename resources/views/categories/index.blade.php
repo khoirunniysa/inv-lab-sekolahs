@@ -62,7 +62,7 @@
                 </div>
 
                 <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 mb-5 text-xs font-bold text-slate-600 uppercase">
-                    JUMLAH KATEGORI : {{ $categories->count() }}
+                    JUMLAH KATEGORI : {{ $categories->total() }}
                 </div>
 
                 <div id="categoryGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -134,6 +134,9 @@
                         </div>
                     @endforelse
                 </div>
+                @if ($categories->hasPages())
+                    <div class="mt-4 flex justify-end">{{ $categories->onEachSide(1)->links() }}</div>
+                @endif
             </main>
         </div>
     </div>

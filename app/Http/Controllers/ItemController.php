@@ -13,7 +13,7 @@ class ItemController extends Controller
      */
     public function index()
     {
-        $items = Item::with('category')->latest()->get();
+        $items = Item::with('category')->latest()->paginate(10);
 
         return view('items.index', compact('items'));
     }

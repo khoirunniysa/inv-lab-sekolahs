@@ -129,6 +129,12 @@
                             </tbody>
                         </table>
                     </div>
+                    <div class="px-4 py-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                        <div>Menampilkan {{ $users->firstItem() ?? 0 }}-{{ $users->lastItem() ?? 0 }} dari {{ $users->total() }} data</div>
+                        @if ($users->hasPages())
+                            <div>{{ $users->onEachSide(1)->links() }}</div>
+                        @endif
+                    </div>
                 </div>
 
                 @php

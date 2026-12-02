@@ -67,7 +67,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:admin')->group(function () {
         Route::resource('items', ItemController::class)->except(['index']);
-        Route::get('/users', fn () => view('users.index', ['users' => User::latest()->get()]))->name('users.index');
+        Route::get('/users', fn () => view('users.index', ['users' => User::latest()->paginate(10)]))->name('users.index');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
         Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
         Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');

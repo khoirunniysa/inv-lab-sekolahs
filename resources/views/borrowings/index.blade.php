@@ -161,6 +161,12 @@
                             </tbody>
                         </table>
                     </div>
+                    <div class="px-4 py-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                        <div>Menampilkan {{ $borrowings->firstItem() ?? 0 }}-{{ $borrowings->lastItem() ?? 0 }} dari {{ $borrowings->total() }} data</div>
+                        @if ($borrowings->hasPages())
+                            <div>{{ $borrowings->onEachSide(1)->links() }}</div>
+                        @endif
+                    </div>
                 </div>
             </main>
         </div>

@@ -19,7 +19,7 @@ class BorrowingController extends Controller
             $borrowingQuery->where('user_id', Auth::id());
         }
 
-        $borrowings = $borrowingQuery->get();
+        $borrowings = $borrowingQuery->paginate(10);
         $items = Item::where('stok', '>', 0)->orderBy('nama_barang')->get();
 
         return view('borrowings.index', compact('borrowings', 'items', 'isAdmin'));

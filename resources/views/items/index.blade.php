@@ -145,9 +145,9 @@
 
                     <div
                         class="px-4 py-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                        <div>Menampilkan {{ $items->count() }} data</div>
-                        @if (method_exists($items, 'links'))
-                            <div>{{ $items->links() }}</div>
+                        <div>Menampilkan {{ $items->firstItem() ?? 0 }}-{{ $items->lastItem() ?? 0 }} dari {{ $items->total() }} data</div>
+                        @if ($items->hasPages())
+                            <div>{{ $items->onEachSide(1)->links() }}</div>
                         @endif
                     </div>
                 </div>
